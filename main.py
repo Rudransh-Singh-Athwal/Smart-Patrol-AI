@@ -12,6 +12,13 @@ from detection.violations.red_light_violation import (
     check_red_light_violation
 )
 from datetime import datetime
+from detection.lane.lane_detection import (
+    draw_lanes,
+    get_lane
+)
+from detection.violations.wrong_lane_violation import (
+    check_wrong_lane_violation
+)
 
 # Load model
 model = YOLO("yolov8n.pt")
@@ -59,7 +66,48 @@ while True:
 
         x1, y1, x2, y2 = tracked_detections.xyxy[i]
 
+        center_x = int((x1 + x2) / 2)
         center_y = int((y1 + y2) / 2)
+
+        lane_name = get_lane(center_x, center_y)
+
+        wrong_lane = check_wrong_lane_violation(
+            tracker_id,
+            lane_name
+        )
+
+        if wrong_lane:
+
+            print(
+                f"WRONG LANE VIOLATION "
+                f"by Vehicle ID {tracker_id}"
+            )
+
+            violation_frame = frame.copy()
+
+            cv2.rectangle(
+                violation_frame,
+                (int(x1), int(y1)),
+                (int(x2), int(y2)),
+                (255, 0, 255),
+                4
+            )
+
+            cv2.putText(
+                violation_frame,
+                "WRONG LANE VIOLATION",
+                (int(x1), int(y1) - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (255, 0, 255),
+                2
+            )
+
+            cv2.imwrite(
+                f"evidence/full_frames/"
+                f"wrong_lane_{tracker_id}.jpg",
+                violation_frame
+            )
 
         violation = check_red_light_violation(
             tracker_id=tracker_id,
@@ -148,12 +196,24 @@ while True:
     # Create labels
     labels = []
 
-    for tracker_id, class_id in zip(
-        tracked_detections.tracker_id,
-        tracked_detections.class_id
-    ):
+    for i in range(len(tracked_detections.xyxy)):
+
+        tracker_id = tracked_detections.tracker_id[i]
+
+        class_id = tracked_detections.class_id[i]
+
+        x1, y1, x2, y2 = tracked_detections.xyxy[i]
+
+        center_x = int((x1 + x2) / 2)
+        center_y = int((y1 + y2) / 2)
+
+        lane_name = get_lane(center_x, center_y)
+
         class_name = model.model.names[class_id]
-        labels.append(f"{class_name} #{tracker_id}")
+
+        labels.append(
+            f"{class_name} #{tracker_id} | {lane_name}"
+        )
 
     # Annotate frame
     annotated_frame = box_annotator.annotate(
@@ -166,6 +226,8 @@ while True:
         detections=tracked_detections,
         labels=labels
     )
+
+    draw_lanes(annotated_frame)
 
     cv2.line(
     annotated_frame,
