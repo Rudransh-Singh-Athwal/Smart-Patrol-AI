@@ -1,0 +1,136 @@
+# -----------------------------
+# Python
+# -----------------------------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# -----------------------------
+# VS Code
+# -----------------------------
+.vscode/
+
+# -----------------------------
+# JetBrains IDEs
+# -----------------------------
+.idea/
+
+# -----------------------------
+# Environment Variables
+# -----------------------------
+.env
+
+# -----------------------------
+# Logs
+# -----------------------------
+*.log
+
+# -----------------------------
+# Database
+# -----------------------------
+*.db
+*.sqlite3
+
+# PostgreSQL dumps
+*.sql
+
+# -----------------------------
+# OpenCV / YOLO Outputs
+# -----------------------------
+runs/
+output/
+outputs/
+
+# Detection results
+detections/
+predictions/
+
+# -----------------------------
+# Evidence Storage
+# -----------------------------
+evidence/
+screenshots/
+recordings/
+
+# Video files
+videos/*.mp4
+videos/*.avi
+videos/*.mov
+
+# Ignore large datasets
+datasets/
+data/
+
+# YOLO model weights
+*.pt
+*.onnx
+*.engine
+
+# -----------------------------
+# OS Files
+# -----------------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------------
+# Temporary Files
+# -----------------------------
+temp/
+tmp/
+*.tmp
+
+# -----------------------------
+# Cache
+# -----------------------------
+.cache/
+
+# -----------------------------
+# Jupyter Notebook
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# Pytest
+# -----------------------------
+.pytest_cache/
+
+# -----------------------------
+# Mypy
+# -----------------------------
+.mypy_cache/
+
+# -----------------------------
+# Coverage
+# -----------------------------
+.coverage
+htmlcov/
+
+# -----------------------------
+# FastAPI
+# -----------------------------
+*.pid
+
+# -----------------------------
+# Node (if frontend added later)
+# -----------------------------
+node_modules/
+
+# React build
+frontend/build/
+
+# -----------------------------
+# Docker
+# -----------------------------
+docker-compose.override.yml
