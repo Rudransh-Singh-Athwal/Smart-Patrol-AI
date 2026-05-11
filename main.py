@@ -5,6 +5,7 @@ from detection.signal.red_light import is_red_light
 from detection.violations.red_light_violation import (
     check_red_light_violation
 )
+from datetime import datetime
 
 # Load model
 model = YOLO("yolov8n.pt")
@@ -62,6 +63,7 @@ while True:
         )
 
         if violation:
+
             print(f"RED LIGHT VIOLATION by Vehicle ID {tracker_id}")
 
             violation_frame = frame.copy()
@@ -86,7 +88,7 @@ while True:
                 2
             )
 
-            # Draw stop line on evidence
+            # Draw stop line
             cv2.line(
                 violation_frame,
                 (0, STOP_LINE_Y),
@@ -95,10 +97,44 @@ while True:
                 4
             )
 
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+
+            # Save full evidence frame
+            full_frame_path = (
+                f"evidence/full_frames/vehicle_{tracker_id}_{timestamp}.jpg"
+            )
+
             cv2.imwrite(
-                f"evidence/vehicle_{tracker_id}.jpg",
+                full_frame_path,
                 violation_frame
             )
+
+            # Crop violating vehicle
+            height, width = frame.shape[:2]
+
+            x1_crop = max(0, int(x1))
+            y1_crop = max(0, int(y1))
+            x2_crop = min(width, int(x2))
+            y2_crop = min(height, int(y2))
+
+            cropped_vehicle = frame[
+                y1_crop:y2_crop,
+                x1_crop:x2_crop
+            ]
+
+            # Save cropped vehicle
+            cropped_path = (
+                f"evidence/cropped_vehicles/"
+                f"vehicle_{tracker_id}_{timestamp}.jpg"
+            )
+
+            cv2.imwrite(
+                cropped_path,
+                cropped_vehicle
+            )
+
+            print(f"Saved full frame: {full_frame_path}")
+            print(f"Saved cropped vehicle: {cropped_path}")
 
     for tracker_id in tracked_detections.tracker_id:
         print(f"Tracking Vehicle ID: {tracker_id}")
