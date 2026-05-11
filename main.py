@@ -21,7 +21,8 @@ label_annotator = sv.LabelAnnotator()
 
 while True:
     ret, frame = cap.read()
-    STOP_LINE_Y = 500
+    frame_height = frame.shape[0]
+    STOP_LINE_Y = int(frame_height * 0.75)
 
     if not ret:
         break
@@ -63,9 +64,40 @@ while True:
         if violation:
             print(f"RED LIGHT VIOLATION by Vehicle ID {tracker_id}")
 
+            violation_frame = frame.copy()
+
+            # Draw red violation box
+            cv2.rectangle(
+                violation_frame,
+                (int(x1), int(y1)),
+                (int(x2), int(y2)),
+                (0, 0, 255),
+                4
+            )
+
+            # Add violation label
+            cv2.putText(
+                violation_frame,
+                f"RED LIGHT VIOLATION ID {tracker_id}",
+                (int(x1), int(y1) - 10),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.8,
+                (0, 0, 255),
+                2
+            )
+
+            # Draw stop line on evidence
+            cv2.line(
+                violation_frame,
+                (0, STOP_LINE_Y),
+                (frame.shape[1], STOP_LINE_Y),
+                (0, 0, 255),
+                4
+            )
+
             cv2.imwrite(
                 f"evidence/vehicle_{tracker_id}.jpg",
-                frame
+                violation_frame
             )
 
     for tracker_id in tracked_detections.tracker_id:
@@ -91,6 +123,24 @@ while True:
         scene=annotated_frame,
         detections=tracked_detections,
         labels=labels
+    )
+
+    cv2.line(
+    annotated_frame,
+    (0, STOP_LINE_Y),
+    (frame.shape[1], STOP_LINE_Y),
+    (0, 0, 255),
+    4
+    )
+
+    cv2.putText(
+        annotated_frame,
+        "STOP LINE",
+        (20, STOP_LINE_Y - 10),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1,
+        (0, 0, 255),
+        2
     )
 
     # Show frame
