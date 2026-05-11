@@ -40,6 +40,9 @@ while True:
     # Update tracker
     tracked_detections = tracker.update_with_detections(detections)
 
+    for tracker_id in tracked_detections.tracker_id:
+        print(f"Tracking Vehicle ID: {tracker_id}")
+
     # Create labels
     labels = []
 
