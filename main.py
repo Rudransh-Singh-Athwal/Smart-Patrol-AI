@@ -1,6 +1,10 @@
 import cv2
 from ultralytics import YOLO
 import supervision as sv
+from detection.signal.red_light import is_red_light
+from detection.violations.red_light_violation import (
+    check_red_light_violation
+)
 
 # Load model
 model = YOLO("yolov8n.pt")
@@ -17,6 +21,7 @@ label_annotator = sv.LabelAnnotator()
 
 while True:
     ret, frame = cap.read()
+    STOP_LINE_Y = 500
 
     if not ret:
         break
@@ -39,6 +44,29 @@ while True:
 
     # Update tracker
     tracked_detections = tracker.update_with_detections(detections)
+
+    for i in range(len(tracked_detections.xyxy)):
+
+        tracker_id = tracked_detections.tracker_id[i]
+
+        x1, y1, x2, y2 = tracked_detections.xyxy[i]
+
+        center_y = int((y1 + y2) / 2)
+
+        violation = check_red_light_violation(
+            tracker_id=tracker_id,
+            vehicle_center_y=center_y,
+            stop_line_y=STOP_LINE_Y,
+            is_red=is_red_light()
+        )
+
+        if violation:
+            print(f"RED LIGHT VIOLATION by Vehicle ID {tracker_id}")
+
+            cv2.imwrite(
+                f"evidence/vehicle_{tracker_id}.jpg",
+                frame
+            )
 
     for tracker_id in tracked_detections.tracker_id:
         print(f"Tracking Vehicle ID: {tracker_id}")
@@ -67,6 +95,14 @@ while True:
 
     # Show frame
     cv2.imshow("Smart Patrol AI", annotated_frame)
+
+    cv2.line(
+    annotated_frame,
+    (0, STOP_LINE_Y),
+    (frame.shape[1], STOP_LINE_Y),
+    (0, 0, 255),
+    3
+    )
 
     # Exit on Escape key
     if cv2.waitKey(1) & 0xFF == 27:  # Escape key
