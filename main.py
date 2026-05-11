@@ -1,7 +1,13 @@
 import cv2
 from ultralytics import YOLO
 import supervision as sv
-from detection.signal.red_light import is_red_light
+from detection.signal.red_light import (
+    is_red_light,
+    set_signal_state,
+    get_signal_state,
+    RED,
+    GREEN
+)
 from detection.violations.red_light_violation import (
     check_red_light_violation
 )
@@ -179,6 +185,18 @@ while True:
         2
     )
 
+    signal_color = (0, 0, 255) if is_red_light() else (0, 255, 0)
+
+    cv2.putText(
+        annotated_frame,
+        f"SIGNAL: {get_signal_state()}",
+        (20, 50),
+        cv2.FONT_HERSHEY_SIMPLEX,
+        1,
+        signal_color,
+        3
+    )
+
     # Show frame
     cv2.imshow("Smart Patrol AI", annotated_frame)
 
@@ -190,9 +208,21 @@ while True:
     3
     )
 
-    # Exit on Escape key
-    if cv2.waitKey(1) & 0xFF == 27:  # Escape key
+    key = cv2.waitKey(1) & 0xFF
+
+    # Quit
+    if key == ord("q"):
         break
+
+    # Red signal
+    elif key == ord("r"):
+        set_signal_state(RED)
+        print("Signal changed to RED")
+
+    # Green signal
+    elif key == ord("g"):
+        set_signal_state(GREEN)
+        print("Signal changed to GREEN")
 
 cap.release()
 cv2.destroyAllWindows()
