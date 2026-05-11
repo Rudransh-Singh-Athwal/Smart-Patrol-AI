@@ -27,6 +27,16 @@ while True:
     # Convert detections
     detections = sv.Detections.from_ultralytics(results)
 
+    # Allowed vehicle classes
+    allowed_classes = [2, 3, 5, 7]  # car, motorcycle, bus, truck -> YOLOv8 class IDs
+
+    mask = [
+        class_id in allowed_classes
+        for class_id in detections.class_id
+    ]
+
+    detections = detections[mask]
+
     # Update tracker
     tracked_detections = tracker.update_with_detections(detections)
 
