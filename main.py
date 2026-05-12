@@ -19,6 +19,13 @@ from detection.lane.lane_detection import (
 from detection.violations.wrong_lane_violation import (
     check_wrong_lane_violation
 )
+from detection.helmet.helmet_detection import (
+    get_riders_for_motorcycle
+)
+from detection.violations.helmet_violation import (
+    check_triple_riding,
+    check_helmet_violation
+)
 
 # Load model
 model = YOLO("yolov8n.pt")
@@ -48,7 +55,7 @@ while True:
     detections = sv.Detections.from_ultralytics(results)
 
     # Allowed vehicle classes
-    allowed_classes = [2, 3, 5, 7]  # car, motorcycle, bus, truck -> YOLOv8 class IDs
+    allowed_classes = [0, 2, 3, 5, 7]  # person, car, motorcycle, bus, truck -> YOLOv8 class IDs
 
     mask = [
         class_id in allowed_classes
@@ -56,6 +63,23 @@ while True:
     ]
 
     detections = detections[mask]
+
+    person_boxes = []
+    motorcycle_data = []
+
+    for i in range(len(detections.xyxy)):
+
+        class_id = detections.class_id[i]
+
+        box = detections.xyxy[i]
+
+        # Person
+        if class_id == 0:
+            person_boxes.append(box)
+
+        # Motorcycle
+        elif class_id == 3:
+            motorcycle_data.append(box)
 
     # Update tracker
     tracked_detections = tracker.update_with_detections(detections)
@@ -211,9 +235,118 @@ while True:
 
         class_name = model.model.names[class_id]
 
-        labels.append(
-            f"{class_name} #{tracker_id} | {lane_name}"
+        # =========================
+        # MOTORCYCLE RIDER ANALYSIS
+        # =========================
+        if class_id == 3:
+
+            riders = get_riders_for_motorcycle(
+                (x1, y1, x2, y2),
+                person_boxes
+            )
+
+            rider_count = len(riders)
+
+            # TEMPORARY SIMULATION
+            helmet_detected = False
+
+            # Triple riding check
+            triple_riding = check_triple_riding(
+                tracker_id,
+                rider_count
+            )
+
+            if triple_riding:
+
+                print(
+                    f"TRIPLE RIDING VIOLATION "
+                    f"by Vehicle ID {tracker_id}"
+                )
+
+                violation_frame = frame.copy()
+
+                cv2.rectangle(
+                    violation_frame,
+                    (int(x1), int(y1)),
+                    (int(x2), int(y2)),
+                    (0, 165, 255),
+                    4
+                )
+
+                cv2.putText(
+                    violation_frame,
+                    "TRIPLE RIDING",
+                    (int(x1), int(y1) - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 165, 255),
+                    2
+                )
+
+                timestamp = datetime.now().strftime(
+                    "%Y%m%d_%H%M%S"
+                )
+
+                cv2.imwrite(
+                    f"evidence/full_frames/"
+                    f"triple_riding_{tracker_id}_{timestamp}.jpg",
+                    violation_frame
+                )
+
+            helmet_violation = check_helmet_violation(
+            tracker_id,
+            helmet_detected
+            )
+
+            if helmet_violation:
+
+                print(
+                    f"HELMET VIOLATION "
+                    f"by Vehicle ID {tracker_id}"
+                )
+
+                violation_frame = frame.copy()
+
+                cv2.rectangle(
+                    violation_frame,
+                    (int(x1), int(y1)),
+                    (int(x2), int(y2)),
+                    (0, 255, 255),
+                    4
+                )
+
+                cv2.putText(
+                    violation_frame,
+                    "NO HELMET",
+                    (int(x1), int(y1) - 10),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 255, 255),
+                    2
+                )
+
+                timestamp = datetime.now().strftime(
+                    "%Y%m%d_%H%M%S"
+                )
+
+                cv2.imwrite(
+                    f"evidence/full_frames/"
+                    f"helmet_violation_{tracker_id}_{timestamp}.jpg",
+                    violation_frame
+                )
+
+        label = (
+            f"{class_name} "
+            f"#{tracker_id} | "
+            f"{lane_name}"
         )
+
+        if class_id == 3:
+            label += f" | Riders: {rider_count}"
+        else:
+            rider_count = 0
+
+        labels.append(label)
 
     # Annotate frame
     annotated_frame = box_annotator.annotate(
