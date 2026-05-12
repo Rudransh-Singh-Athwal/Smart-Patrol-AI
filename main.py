@@ -1,6 +1,7 @@
 import cv2
 from ultralytics import YOLO
 import supervision as sv
+from backend.services.api_service import send_violation
 from detection.signal.red_light import (
     is_red_light,
     set_signal_state,
@@ -127,10 +128,26 @@ while True:
                 2
             )
 
-            cv2.imwrite(
+            timestamp = datetime.now().strftime(
+                "%Y%m%d_%H%M%S"
+            )
+
+            wrong_lane_path = (
                 f"evidence/full_frames/"
-                f"wrong_lane_{tracker_id}.jpg",
+                f"wrong_lane_{tracker_id}_{timestamp}.jpg"
+            )
+
+            cv2.imwrite(
+                wrong_lane_path,
                 violation_frame
+            )
+
+            send_violation(
+                violation_type="WRONG_LANE",
+                vehicle_id=int(tracker_id),
+                confidence=0.91,
+                image_path=wrong_lane_path,
+                timestamp=timestamp
             )
 
         violation = check_red_light_violation(
@@ -214,6 +231,14 @@ while True:
             print(f"Saved full frame: {full_frame_path}")
             print(f"Saved cropped vehicle: {cropped_path}")
 
+            send_violation(
+                violation_type="RED_LIGHT",
+                vehicle_id=int(tracker_id),
+                confidence=0.95,
+                image_path=full_frame_path,
+                timestamp=timestamp
+            )
+
     for tracker_id in tracked_detections.tracker_id:
         print(f"Tracking Vehicle ID: {tracker_id}")
 
@@ -287,10 +312,22 @@ while True:
                     "%Y%m%d_%H%M%S"
                 )
 
-                cv2.imwrite(
+                triple_riding_path = (
                     f"evidence/full_frames/"
-                    f"triple_riding_{tracker_id}_{timestamp}.jpg",
+                    f"triple_riding_{tracker_id}_{timestamp}.jpg"
+                )
+
+                cv2.imwrite(
+                    triple_riding_path,
                     violation_frame
+                )
+
+                send_violation(
+                    violation_type="TRIPLE_RIDING",
+                    vehicle_id=int(tracker_id),
+                    confidence=0.93,
+                    image_path=triple_riding_path,
+                    timestamp=timestamp
                 )
 
             helmet_violation = check_helmet_violation(
@@ -329,10 +366,22 @@ while True:
                     "%Y%m%d_%H%M%S"
                 )
 
-                cv2.imwrite(
+                helmet_path = (
                     f"evidence/full_frames/"
-                    f"helmet_violation_{tracker_id}_{timestamp}.jpg",
+                    f"helmet_violation_{tracker_id}_{timestamp}.jpg"
+                )
+
+                cv2.imwrite(
+                    helmet_path,
                     violation_frame
+                )
+
+                send_violation(
+                    violation_type="NO_HELMET",
+                    vehicle_id=int(tracker_id),
+                    confidence=0.90,
+                    image_path=helmet_path,
+                    timestamp=timestamp
                 )
 
         label = (
