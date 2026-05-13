@@ -1,17 +1,11 @@
-import ViolationTable from "./components/ViolationTable"
+import ViolationTable from "./components/ViolationTable";
 
 function App() {
-
-    return (
-
-        <div>
-
-            <h1>Smart Patrol AI Dashboard</h1>
-
-            <ViolationTable />
-
-        </div>
-    )
+  return (
+    <div>
+      <ViolationTable />
+    </div>
+  );
 }
 
-export default App
+export default App;
