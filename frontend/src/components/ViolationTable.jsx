@@ -21,10 +21,13 @@ function ViolationTable() {
 
   useEffect(() => {
     fetchViolations();
-    const interval = setInterval(() => {
-      fetchViolations();
-    }, 3000);
-    return () => clearInterval(interval);
+
+    const socket = new WebSocket("ws://127.0.0.1:8000/ws");
+    socket.onmessage = (event) => {
+      const newViolation = JSON.parse(event.data);
+      setViolations((prev) => [newViolation, ...prev]);
+    };
+    return () => socket.close();
   }, []);
 
   const fetchViolations = async () => {

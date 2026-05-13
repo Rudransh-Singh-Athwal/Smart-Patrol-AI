@@ -2,7 +2,6 @@ import requests
 
 API_URL = "http://127.0.0.1:8000/violations"
 
-
 def send_violation(
     violation_type,
     vehicle_id,
@@ -10,7 +9,6 @@ def send_violation(
     image_path,
     timestamp
 ):
-
     payload = {
         "violation_type": violation_type,
         "vehicle_id": vehicle_id,
@@ -18,7 +16,6 @@ def send_violation(
         "image_path": image_path,
         "timestamp": timestamp
     }
-
     try:
 
         response = requests.post(
@@ -30,7 +27,6 @@ def send_violation(
             f"Backend Response: "
             f"{response.status_code}"
         )
-
     except Exception as e:
 
         print(

@@ -1,9 +1,7 @@
 from fastapi import APIRouter, Depends
-
+from websocket_manager import manager
 from sqlalchemy.orm import Session
-
 from database import SessionLocal
-
 import models
 import schemas
 
@@ -23,7 +21,7 @@ def get_db():
 
 @router.post("/violations")
 
-def create_violation(
+async def create_violation(
     violation: schemas.ViolationCreate,
     db: Session = Depends(get_db)
 ):
@@ -42,11 +40,16 @@ def create_violation(
     )
 
     db.add(db_violation)
-
     db.commit()
-
     db.refresh(db_violation)
-
+    await manager.broadcast({
+        "id": db_violation.id,
+        "violation_type": db_violation.violation_type,
+        "vehicle_id": db_violation.vehicle_id,
+        "confidence": db_violation.confidence,
+        "image_path": db_violation.image_path,
+        "timestamp": db_violation.timestamp
+    })
     return db_violation
 
 
