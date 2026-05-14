@@ -7,17 +7,12 @@ import schemas
 
 router = APIRouter()
 
-
 def get_db():
-
     db = SessionLocal()
-
     try:
         yield db
-
     finally:
         db.close()
-
 
 @router.post("/violations")
 
@@ -25,7 +20,6 @@ async def create_violation(
     violation: schemas.ViolationCreate,
     db: Session = Depends(get_db)
 ):
-
     db_violation = models.Violation(
         violation_type=violation.violation_type,
         vehicle_id=violation.vehicle_id,
@@ -55,5 +49,4 @@ async def create_violation(
 def get_violations(
     db: Session = Depends(get_db)
 ):
-
     return db.query(models.Violation).all()
