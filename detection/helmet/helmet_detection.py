@@ -1,6 +1,8 @@
+from ultralytics import YOLO
 import math
 
-import cv2
+helmet_model = YOLO("models/best.pt")
+
 
 def calculate_distance(x1, y1, x2, y2):
 
@@ -9,10 +11,11 @@ def calculate_distance(x1, y1, x2, y2):
         (y2 - y1) ** 2
     )
 
+
 def get_riders_for_motorcycle(
     motorcycle_box,
     person_boxes,
-    distance_threshold = 120
+    distance_threshold=120
 ):
 
     mx1, my1, mx2, my2 = motorcycle_box
@@ -44,6 +47,7 @@ def get_riders_for_motorcycle(
 
     return associated_riders
 
+
 def detect_helmet_from_rider(
     frame,
     rider_box
@@ -51,34 +55,24 @@ def detect_helmet_from_rider(
 
     x1, y1, x2, y2 = map(int, rider_box)
 
-    # Rider crop
     rider_crop = frame[y1:y2, x1:x2]
 
     if rider_crop.size == 0:
         return False
 
-    rider_height = y2 - y1
+    results = helmet_model(rider_crop)[0]
 
-    # Approximate head region
-    head_region = rider_crop[
-        0:int(rider_height * 0.30),
-        :
-    ]
+    # DEBUG ONCE
+    # print(results.names)
 
-    if head_region.size == 0:
-        return False
+    for box in results.boxes:
 
-    # Convert to grayscale
-    gray = cv2.cvtColor(
-        head_region,
-        cv2.COLOR_BGR2GRAY
-    )
+        class_id = int(box.cls[0])
 
-    brightness = gray.mean()
+        confidence = float(box.conf[0])
 
-    # Very naive heuristic:
-    # darker compact region often indicates helmet
-    if brightness < 120:
-        return True
+        # Adjust if needed after checking names
+        if class_id == 0 and confidence > 0.5:
+            return True
 
     return False

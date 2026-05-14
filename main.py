@@ -285,12 +285,32 @@ while True:
                 person_boxes
             )
 
-            rider_count = len(riders)
+            unique_riders = []
+
+            for rider in riders:
+
+                rx1, ry1, rx2, ry2 = rider
+
+                duplicate = False
+
+                for existing in unique_riders:
+
+                    ex1, ey1, ex2, ey2 = existing
+
+                    distance = abs(rx1 - ex1) + abs(ry1 - ey1)
+
+                    if distance < 40:
+                        duplicate = True
+                        break
+
+                if not duplicate:
+                    unique_riders.append(rider)
+
+            rider_count = len(unique_riders)
             
             helmet_detected = True
 
-            for rider_box in riders:
-
+            for rider_box in unique_riders:
                 has_helmet = detect_helmet_from_rider(
                     frame,
                     rider_box
