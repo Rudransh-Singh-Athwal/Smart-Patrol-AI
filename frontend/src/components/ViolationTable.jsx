@@ -13,6 +13,8 @@ import {
   Cell,
 } from "recharts";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+
 function ViolationTable() {
   const [violations, setViolations] = useState([]);
   const [search, setSearch] = useState("");
@@ -21,7 +23,7 @@ function ViolationTable() {
 
   useEffect(() => {
     axios
-      .get("http://127.0.0.1:8000/violations")
+      .get(`${API_URL}/violations`)
       .then((response) => {
         setViolations(response.data);
         setLastUpdated(new Date().toLocaleString());
@@ -30,7 +32,7 @@ function ViolationTable() {
         console.error(error);
       });
 
-    const socket = new WebSocket("ws://127.0.0.1:8000/ws");
+    const socket = new WebSocket(`${API_URL}/ws`);
     socket.onmessage = (event) => {
       const newViolation = JSON.parse(event.data);
       setViolations((prev) => [newViolation, ...prev]);
@@ -267,7 +269,8 @@ function ViolationTable() {
 
                 <td className="p-4">
                   <img
-                    src={`http://127.0.0.1:8000/${violation.image_path}`}
+                    // src={`http://127.0.0.1:8000/${violation.image_path}`}
+                    src={`${API_URL}/${violation.image_path}`}
                     alt="evidence"
                     className="
                                             w-40

@@ -1,6 +1,10 @@
 import requests
+import os
+from dotenv import load_dotenv
 
-API_URL = "http://127.0.0.1:8000/violations"
+load_dotenv()
+
+API_URL = os.getenv("API_URL") + "/violations"
 
 def send_violation(
     violation_type,
@@ -19,18 +23,15 @@ def send_violation(
         "license_plate": license_plate
     }
     try:
-
         response = requests.post(
             API_URL,
             json=payload
         )
-
         print(
             f"Backend Response: "
             f"{response.status_code}"
         )
     except Exception as e:
-
         print(
             f"Backend Logging Failed: {e}"
         )
