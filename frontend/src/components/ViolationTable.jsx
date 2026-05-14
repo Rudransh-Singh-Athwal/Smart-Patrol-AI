@@ -32,7 +32,7 @@ function ViolationTable() {
         console.error(error);
       });
 
-    const socket = new WebSocket(`${API_URL}/ws`);
+    const socket = new WebSocket(`wss://${API_URL}/ws`);
     socket.onmessage = (event) => {
       const newViolation = JSON.parse(event.data);
       setViolations((prev) => [newViolation, ...prev]);
