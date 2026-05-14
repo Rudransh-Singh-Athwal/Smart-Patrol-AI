@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from database import engine
 import models
@@ -20,11 +21,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount(
-    "/evidence",
-    StaticFiles(directory="../evidence"),
-    name="evidence"
+BASE_DIR = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
 )
+
+EVIDENCE_DIR = os.path.join(
+    BASE_DIR,
+    "evidence"
+)
+
+if os.path.exists(EVIDENCE_DIR):
+
+    app.mount(
+        "/evidence",
+        StaticFiles(directory=EVIDENCE_DIR),
+        name="evidence"
+    )
 
 # Routes
 app.include_router(violation_router)
