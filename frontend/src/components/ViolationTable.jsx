@@ -270,7 +270,7 @@ function ViolationTable() {
                 <td className="p-4">
                   <img
                     // src={`http://127.0.0.1:8000/${violation.image_path}`}
-                    src={`${API_URL}/${violation.image_path}`}
+                    src={`${violation.image_path}`}
                     alt="evidence"
                     className="
                                             w-40
