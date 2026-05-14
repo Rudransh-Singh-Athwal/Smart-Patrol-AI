@@ -1,3 +1,4 @@
+import os
 import cv2
 from ultralytics import YOLO
 import supervision as sv
@@ -30,6 +31,9 @@ from detection.violations.helmet_violation import (
 )
 from detection.ocr.license_plate_ocr import (
     extract_license_plate_text
+)
+from backend.services.cloudinary_service import (
+    upload_image
 )
 
 # Load model
@@ -146,11 +150,23 @@ while True:
                 violation_frame
             )
 
+            cloudinary_url = upload_image(
+                wrong_lane_path
+            )
+
+            print(
+                f"Cloudinary URL: "
+                f"{cloudinary_url}"
+            )
+
+            if cloudinary_url:
+                os.remove(wrong_lane_path)
+
             send_violation(
                 violation_type="WRONG_LANE",
                 vehicle_id=int(tracker_id),
                 confidence=0.91,
-                image_path=wrong_lane_path,
+                image_path=cloudinary_url,
                 timestamp=timestamp,
                 license_plate=license_plate_text
             )
@@ -209,6 +225,18 @@ while True:
                 violation_frame
             )
 
+            cloudinary_url = upload_image(
+                full_frame_path
+            )
+
+            print(
+                f"Cloudinary URL: "
+                f"{cloudinary_url}"
+            )
+
+            if cloudinary_url:
+                os.remove(full_frame_path)
+
             # Crop violating vehicle
             height, width = frame.shape[:2]
 
@@ -242,6 +270,18 @@ while True:
                 cropped_vehicle
             )
 
+            cloudinary_url = upload_image(
+                cropped_path
+            )
+
+            print(
+                f"Cloudinary URL: "
+                f"{cloudinary_url}"
+            )
+
+            if cloudinary_url:
+                os.remove(cropped_path)
+
             print(f"Saved full frame: {full_frame_path}")
             print(f"Saved cropped vehicle: {cropped_path}")
 
@@ -249,7 +289,7 @@ while True:
                 violation_type="RED_LIGHT",
                 vehicle_id=int(tracker_id),
                 confidence=0.95,
-                image_path=full_frame_path,
+                image_path=cloudinary_url,
                 timestamp=timestamp,
                 license_plate=license_plate_text
             )
@@ -368,11 +408,18 @@ while True:
                     violation_frame
                 )
 
+                cloudinary_url = upload_image(triple_riding_path)
+
+                print(f"Cloudinary URL: {cloudinary_url}")
+
+                if cloudinary_url:
+                    os.remove(triple_riding_path)
+
                 send_violation(
                     violation_type="TRIPLE_RIDING",
                     vehicle_id=int(tracker_id),
                     confidence=0.93,
-                    image_path=triple_riding_path,
+                    image_path=cloudinary_url,
                     timestamp=timestamp,
                     license_plate=license_plate_text
                 )
@@ -423,11 +470,18 @@ while True:
                     violation_frame
                 )
 
+                cloudinary_url = upload_image(helmet_path)
+
+                print(f"Cloudinary URL: {cloudinary_url}")
+
+                if cloudinary_url:
+                    os.remove(helmet_path)
+
                 send_violation(
                     violation_type="NO_HELMET",
                     vehicle_id=int(tracker_id),
                     confidence=0.90,
-                    image_path=helmet_path,
+                    image_path=cloudinary_url,
                     timestamp=timestamp,
                     license_plate=license_plate_text
                 )
