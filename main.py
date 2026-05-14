@@ -64,7 +64,7 @@ while True:
     detections = sv.Detections.from_ultralytics(results)
 
     # Allowed vehicle classes
-    allowed_classes = [0, 2, 3, 5, 7]  # person, car, motorcycle, bus, truck -> YOLOv8 class IDs
+    allowed_classes = [2, 3, 5, 7]  # car, motorcycle, bus, truck -> YOLOv8 class IDs
 
     mask = [
         class_id in allowed_classes
@@ -159,8 +159,8 @@ while True:
                 f"{cloudinary_url}"
             )
 
-            if cloudinary_url:
-                os.remove(wrong_lane_path)
+            # if cloudinary_url:
+            #     os.remove(wrong_lane_path)
 
             send_violation(
                 violation_type="WRONG_LANE",
@@ -234,8 +234,8 @@ while True:
                 f"{cloudinary_url}"
             )
 
-            if cloudinary_url:
-                os.remove(full_frame_path)
+            # if cloudinary_url:
+            #     os.remove(full_frame_path)
 
             # Crop violating vehicle
             height, width = frame.shape[:2]
@@ -269,18 +269,6 @@ while True:
                 cropped_path,
                 cropped_vehicle
             )
-
-            cloudinary_url = upload_image(
-                cropped_path
-            )
-
-            print(
-                f"Cloudinary URL: "
-                f"{cloudinary_url}"
-            )
-
-            if cloudinary_url:
-                os.remove(cropped_path)
 
             print(f"Saved full frame: {full_frame_path}")
             print(f"Saved cropped vehicle: {cropped_path}")
@@ -412,8 +400,8 @@ while True:
 
                 print(f"Cloudinary URL: {cloudinary_url}")
 
-                if cloudinary_url:
-                    os.remove(triple_riding_path)
+                # if cloudinary_url:
+                #     os.remove(triple_riding_path)
 
                 send_violation(
                     violation_type="TRIPLE_RIDING",
@@ -474,8 +462,8 @@ while True:
 
                 print(f"Cloudinary URL: {cloudinary_url}")
 
-                if cloudinary_url:
-                    os.remove(helmet_path)
+                # if cloudinary_url:
+                #     os.remove(helmet_path)
 
                 send_violation(
                     violation_type="NO_HELMET",
