@@ -21,7 +21,8 @@ from detection.violations.wrong_lane_violation import (
     check_wrong_lane_violation
 )
 from detection.helmet.helmet_detection import (
-    get_riders_for_motorcycle
+    get_riders_for_motorcycle,
+    detect_helmet_from_rider
 )
 from detection.violations.helmet_violation import (
     check_triple_riding,
@@ -285,9 +286,20 @@ while True:
             )
 
             rider_count = len(riders)
+            
+            helmet_detected = True
 
-            # TEMPORARY SIMULATION
-            helmet_detected = False
+            for rider_box in riders:
+
+                has_helmet = detect_helmet_from_rider(
+                    frame,
+                    rider_box
+                )
+
+                if not has_helmet:
+
+                    helmet_detected = False
+                    break
 
             # Triple riding check
             triple_riding = check_triple_riding(
@@ -407,7 +419,16 @@ while True:
         )
 
         if class_id == 3:
-            label += f" | Riders: {rider_count}"
+            helmet_status = (
+                "Helmet"
+                if helmet_detected
+                else "No Helmet"
+            )
+
+            label += (
+                f" | Riders: {rider_count}"
+                f" | {helmet_status}"
+            )
         else:
             rider_count = 0
 
