@@ -27,6 +27,9 @@ from detection.violations.helmet_violation import (
     check_triple_riding,
     check_helmet_violation
 )
+from detection.ocr.license_plate_ocr import (
+    extract_license_plate_text
+)
 
 # Load model
 model = YOLO("yolov8n.pt")
@@ -147,7 +150,8 @@ while True:
                 vehicle_id=int(tracker_id),
                 confidence=0.91,
                 image_path=wrong_lane_path,
-                timestamp=timestamp
+                timestamp=timestamp,
+                license_plate=license_plate_text
             )
 
         violation = check_red_light_violation(
@@ -217,6 +221,15 @@ while True:
                 x1_crop:x2_crop
             ]
 
+            license_plate_text = extract_license_plate_text(
+                    cropped_vehicle
+            )
+
+            print(
+                f"Detected Plate: "
+                f"{license_plate_text}"
+            )
+
             # Save cropped vehicle
             cropped_path = (
                 f"evidence/cropped_vehicles/"
@@ -236,7 +249,8 @@ while True:
                 vehicle_id=int(tracker_id),
                 confidence=0.95,
                 image_path=full_frame_path,
-                timestamp=timestamp
+                timestamp=timestamp,
+                license_plate=license_plate_text
             )
 
     for tracker_id in tracked_detections.tracker_id:
@@ -327,7 +341,8 @@ while True:
                     vehicle_id=int(tracker_id),
                     confidence=0.93,
                     image_path=triple_riding_path,
-                    timestamp=timestamp
+                    timestamp=timestamp,
+                    license_plate=license_plate_text
                 )
 
             helmet_violation = check_helmet_violation(
@@ -381,7 +396,8 @@ while True:
                     vehicle_id=int(tracker_id),
                     confidence=0.90,
                     image_path=helmet_path,
-                    timestamp=timestamp
+                    timestamp=timestamp,
+                    license_plate=license_plate_text
                 )
 
         label = (

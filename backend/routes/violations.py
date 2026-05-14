@@ -27,15 +27,11 @@ async def create_violation(
 ):
 
     db_violation = models.Violation(
-
         violation_type=violation.violation_type,
-
         vehicle_id=violation.vehicle_id,
-
         confidence=violation.confidence,
-
         image_path=violation.image_path,
-
+        license_plate=violation.license_plate,
         timestamp=violation.timestamp
     )
 
@@ -48,6 +44,7 @@ async def create_violation(
         "vehicle_id": db_violation.vehicle_id,
         "confidence": db_violation.confidence,
         "image_path": db_violation.image_path,
+        "license_plate": db_violation.license_plate,
         "timestamp": db_violation.timestamp
     })
     return db_violation

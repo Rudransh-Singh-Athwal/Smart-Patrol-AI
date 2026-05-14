@@ -7,14 +7,16 @@ def send_violation(
     vehicle_id,
     confidence,
     image_path,
-    timestamp
+    timestamp,
+    license_plate
 ):
     payload = {
         "violation_type": violation_type,
         "vehicle_id": vehicle_id,
         "confidence": confidence,
         "image_path": image_path,
-        "timestamp": timestamp
+        "timestamp": timestamp,
+        "license_plate": license_plate
     }
     try:
 

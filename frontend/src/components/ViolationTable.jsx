@@ -20,7 +20,15 @@ function ViolationTable() {
   const [lastUpdated, setLastUpdated] = useState("");
 
   useEffect(() => {
-    fetchViolations();
+    axios
+      .get("http://127.0.0.1:8000/violations")
+      .then((response) => {
+        setViolations(response.data);
+        setLastUpdated(new Date().toLocaleString());
+      })
+      .catch((error) => {
+        console.error(error);
+      });
 
     const socket = new WebSocket("ws://127.0.0.1:8000/ws");
     socket.onmessage = (event) => {
@@ -29,16 +37,6 @@ function ViolationTable() {
     };
     return () => socket.close();
   }, []);
-
-  const fetchViolations = async () => {
-    try {
-      const response = await axios.get("http://127.0.0.1:8000/violations");
-      setViolations(response.data);
-      setLastUpdated(new Date().toLocaleString());
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const filteredViolations = useMemo(() => {
     return violations.filter((violation) => {
@@ -174,7 +172,7 @@ function ViolationTable() {
                     bg-zinc-900
                     rounded-2xl
                     p-6
-                    h-[400px]
+                    h-100
                 "
         >
           <h2 className="text-2xl mb-4">Violation Analytics</h2>
@@ -197,7 +195,7 @@ function ViolationTable() {
                     bg-zinc-900
                     rounded-2xl
                     p-6
-                    h-[400px]
+                    h-100
                 "
         >
           <h2 className="text-2xl mb-4">Violation Distribution</h2>
@@ -242,15 +240,11 @@ function ViolationTable() {
                         "
             >
               <th className="p-4 text-left">ID</th>
-
               <th className="p-4 text-left">Type</th>
-
               <th className="p-4 text-left">Vehicle</th>
-
+              <th className="p-4 text-left">License Plate</th>
               <th className="p-4 text-left">Confidence</th>
-
               <th className="p-4 text-left">Timestamp</th>
-
               <th className="p-4 text-left">Evidence</th>
             </tr>
           </thead>
@@ -265,13 +259,10 @@ function ViolationTable() {
                                 "
               >
                 <td className="p-4">{violation.id}</td>
-
                 <td className="p-4">{violation.violation_type}</td>
-
                 <td className="p-4">{violation.vehicle_id}</td>
-
+                <td className="p-4">{violation.license_plate}</td>
                 <td className="p-4">{violation.confidence}</td>
-
                 <td className="p-4">{violation.timestamp}</td>
 
                 <td className="p-4">
