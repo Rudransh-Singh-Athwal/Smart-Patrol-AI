@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi import WebSocket
 from websocket_manager import manager
-import cloudinary_config
+import services.cloudinary_service as cloudinary_service
 
 # Create tables
 models.Base.metadata.create_all(bind=engine)
